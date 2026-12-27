@@ -1,0 +1,31 @@
+name: Extract MyWylo source
+on:
+  push:
+    paths:
+      - "MyWylo_QR_MVP.zip"
+      - ".github/workflows/extract-mywylo.yml"
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract project files into repository root
+        run: |
+          mkdir -p /tmp/mywylo
+          unzip -q MyWylo_QR_MVP.zip -d /tmp/mywylo
+          test -f /tmp/mywylo/mywylo-qr-mvp/app/page.tsx
+          cp -a /tmp/mywylo/mywylo-qr-mvp/. .
+          rm -f MyWylo_QR_MVP.zip
+          rm -f page.tsx
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add complete MyWylo application source" || exit 0
+          git push
