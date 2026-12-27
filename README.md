@@ -1,0 +1,1 @@
+# mywylo-qr-loyalty
